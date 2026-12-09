@@ -1,0 +1,407 @@
+{
+  "meta": {
+    "title": "High-Interaction Honeypots and Deception Telemetry for Early Intrusion Detection and Cyber Threat Intelligence (CTI)",
+    "module": "7COM1070-0901-2026  Cyber Security Masters Project",
+    "student": "Harshaq Fawas",
+    "student_id": "24155091",
+    "supervisor": "Mr Pusp Joshi",
+    "university": "University of Hertfordshire",
+    "date": "16 November 2026"
+  },
+  "sections": [
+    {
+      "num": "1",
+      "title": "Introduction and Background Research",
+      "subsections": [
+        {
+          "num": "1.1",
+          "title": "Problem and motivation",
+          "paras": [
+            "Most organisations detect intrusions with signature based network tools such as Suricata, which raise an alert only when traffic matches a known pattern. Activity that uses valid functionality, for example a login with a stolen password or a read of an exposed configuration file, often matches no signature, so the first alert can arrive after an intruder has already reached sensitive data.",
+            "Cyber deception takes a different approach. It places assets that no legitimate user has a reason to touch, so any interaction with them is a high confidence signal (Ferguson-Walter et al., 2019). A high interaction honeypot extends this by giving the intruder a real operating system and real services, which produces richer behavioural data than an emulated service can.",
+            "The threat has also shifted. Large language model (LLM) agents can complete multi step intrusions with little human direction (Fang et al., 2024; Deng et al., 2024), and recent work shows these agents fall for planted traps more often than human participants do (Prinos, Brush and Denton, 2026). The project asks whether deception telemetry detects such an agent earlier and more reliably than a conventional intrusion detection system (IDS), and what threat intelligence can be extracted from the result."
+          ]
+        },
+        {
+          "num": "1.2",
+          "title": "Goals",
+          "paras": [
+            "The goal is to build a high interaction honeypot environment instrumented with both deception telemetry and a conventional IDS, exercise it with an autonomous LLM agent under controlled conditions, measure which detector fires first and how often, and convert the captured sessions into structured cyber threat intelligence mapped to MITRE ATT&CK."
+          ]
+        },
+        {
+          "num": "1.3",
+          "title": "Research question and sub questions",
+          "paras": [
+            "Main research question: How effectively do deception traps on a high interaction honeypot detect autonomous AI attack agents early, compared with conventional IDS monitoring alone, and what threat intelligence can be extracted from the resulting telemetry?"
+          ],
+          "bullets": [
+            "SQ1. Do deception alerts fire earlier in a run than IDS alerts on the same run?",
+            "SQ2. Do deception alerts produce fewer false positives than the IDS under benign background activity?",
+            "SQ3. Which deception components account for most detections?",
+            "SQ4. Can captured agent sessions be converted into ATT&CK mapped CTI and a STIX 2.1 bundle?"
+          ]
+        },
+        {
+          "num": "1.4",
+          "title": "Objectives",
+          "paras": [
+            "Each objective is specific and measurable, and maps to the sub questions it serves."
+          ],
+          "bullets": [
+            "O1. Build an isolated three host lab on Google Cloud with no public IPs and outbound traffic denied, verified by an automated containment test that must pass before any experiment. (All SQs.)",
+            "O2. Instrument the target host with Suricata using a frozen public ruleset and host logging, giving a baseline detector. (SQ1, SQ2.)",
+            "O3. Add a deception layer: three switchable traps on the target plus a T-Pot decoy host, each producing a timestamped alert. (SQ1, SQ3.)",
+            "O4. Build a minimal autonomous attack agent (an LLM reasoning loop with a shell tool) with an IP allowlist, step limit and kill switch, and run it at least 20 times per condition. (SQ1 to SQ3.)",
+            "O5. Measure, per run, time to first IDS alert, time to first deception alert, attack stage at detection, trap fired, and false positives; test the hypotheses with a paired Wilcoxon signed rank test. (SQ1 to SQ3.)",
+            "O6. Produce a script that maps agent sessions to ATT&CK technique IDs and exports a STIX 2.1 bundle. (SQ4.)"
+          ]
+        },
+        {
+          "num": "1.5",
+          "title": "Background research",
+          "paras": [
+            "The literature falls into three strands: evidence that deception works against human attackers, the rise of autonomous LLM attack agents, and the very recent work that tests deception against those agents. Four studies shaped the design most.",
+            "Ferguson-Walter et al. (2019) ran the Tularosa Study, a controlled experiment in which professional red teamers attacked networks with and without decoys. Decoys slowed attackers and produced alerts even when the attackers knew deception was present. The strength is the experimental design: a control, a treatment and quantitative outcome measures. The limit for this project is that the attackers were human, and the attention effects it measured may not transfer to software agents. I take the controlled comparison design and replace the human attackers with an LLM agent.",
+            "Ayzenshteyn, Weiss and Mirsky (2025) present CHeaT, which embeds text payloads in network assets to disrupt, deceive and detect LLM pentest agents on eleven capture the flag machines. Pasquini, Kornaropoulos and Ateniese (2024) take a similar route with Mantis, planting prompt injections in decoy services and reporting over 95% effectiveness against automated LLM attacks. Both show that agents are highly susceptible to planted content, but neither measures how early the defender is told, and neither compares deception against a conventional IDS on the same runs. That timing and detection rate comparison is this project's gap.",
+            "Reworr and Volkov (2025) deployed a modified Cowrie honeypot on the public internet for three months and flagged eight possible AI driven sessions out of more than eight million interactions. Their work shows that real world exposure yields very few agent sessions, which supports generating agent runs in a lab rather than waiting for them.",
+            "Two contrasting views matter. Prinos, Brush and Denton (2026) found that 21 LLMs fell for deception at a much higher rate than 47 human participants and exploited traps even when their reasoning recognised them, which predicts strong results for deception. Cordeiro, Mongardini and Vasilomanolakis (2026) show the opposite risk: an agent told that honeypot fingerprints exist raised correct identification of Cowrie and similar decoys from 19% to 97%. Vetterl and Clayton (2018) showed years earlier that low and medium interaction honeypots are fingerprintable at internet scale. The project sides with neither view in advance. Hypothesis H3 tests it directly with an awareness condition, and the real high interaction target exists so that detection does not depend only on emulated decoys that a fingerprint aware agent can skip.",
+            "Synthesis and gap. Deception is known to work on humans, agents are known to be trap prone, and several 2025 and 2026 papers show deception can disrupt agents. To my knowledge no published study measures, on the same agent runs, how much earlier deception telemetry detects the intrusion than a conventional IDS, or carries the result through to ATT&CK mapped CTI. That paired, time based comparison is the contribution. As of 13 November 2026, 20 candidate papers have been identified and seven analysed in depth as shown above. A full literature search will be re-run before the FPR submission on 11 January 2027."
+          ]
+        },
+        {
+          "num": "1.6",
+          "title": "Practical research",
+          "paras": [
+            "Three technical decisions came straight from the literature. First, the experiment uses a paired design, with both detectors watching the same run. An LLM agent is non deterministic, so comparing two different runs would confound the detector with run variation. Both detectors on the same run give one time to first IDS alert and one time to first deception alert per run, which supports a paired Wilcoxon signed rank test.",
+            "Second, the deception layer combines emulated decoys (T-Pot) and in place traps on a real vulnerable host (fake credential file, hidden endpoint, fake database records). Vetterl and Clayton (2018) showed that emulated honeypots are fingerprintable, and Cordeiro, Mongardini and Vasilomanolakis (2026) showed an agent can skip them when told to. Traps on a real host do not have the fingerprint problem because the host is a real operating system with real services.",
+            "Third, the lab is sealed. The LLM agent is deliberately offensive software running against a deliberately weak target, so a configuration slip must not let anything reach the public internet. The Tularosa Study used a closed network for the same reason. The implementation here uses private VPCs, no public IPs, default deny egress and an automated containment test that is run before every experiment and is required to pass."
+          ]
+        }
+      ]
+    },
+    {
+      "num": "2",
+      "title": "Ethical, Legal, Professional and Social Issues",
+      "subsections": [
+        {
+          "num": "2.1",
+          "title": "Ethics approval",
+          "paras": [
+            "Formal ethics approval is not required for this project. The study involves no human participants, no personal data, no third party systems and no deployment to the public internet. All work happens inside a private cloud lab on an account that I own, against assets that I built. The stance will be confirmed in writing with my supervisor before the first experimental run."
+          ]
+        },
+        {
+          "num": "2.2",
+          "title": "Ethical",
+          "paras": [
+            "The ethical risk is that offensive software built for research could cause harm outside its intended scope. I mitigate this by sealing the lab: no public IPs, default deny egress, an automated containment test before every run, and the agent's step limit and kill switch. The agent is restricted to attacking hosts on an internal /24 subnet and cannot reach anything else, even if it tries. If the project grew to include real captured attacker data, I would need ethical review covering the handling and sharing of that data, including anonymisation of IP addresses."
+          ]
+        },
+        {
+          "num": "2.3",
+          "title": "Legal",
+          "paras": [
+            "The Computer Misuse Act 1990 makes unauthorised access to a computer an offence. The lab avoids this because I own all three virtual machines through my own Google Cloud account; no third party systems are touched. The Google Cloud Acceptable Use Policy permits security testing against resources the account owns, and all traffic stays within one VPC. The General Data Protection Regulation (GDPR) does not apply because the lab never processes personal data; the fake records placed on the target are synthetic. If a future stage captured sessions from real internet attackers, GDPR and the Investigatory Powers Act 2016 would both come into scope, since IP addresses can be personal data, and I would need legal advice before publishing such data."
+          ]
+        },
+        {
+          "num": "2.4",
+          "title": "Professional",
+          "paras": [
+            "I will follow the BCS Code of Conduct. Public competence means I will not claim results the data does not support, which is the main reason the project uses a pre registered hypothesis test and a paired design. Due regard for public health, privacy, security and wellbeing means I will not publish exploit details that give attackers uplift beyond what is already public, and I will not release the agent harness as a usable offensive tool. The experimental configuration (IDS ruleset, trap placement, agent prompt, model) is frozen at the end of Week 4 so that reported results cannot be bent to the conclusion. If the project grew, these commitments would become more important, because a second person using the work could change parameters without the discipline built in here."
+          ]
+        },
+        {
+          "num": "2.5",
+          "title": "Social",
+          "paras": [
+            "There is a dual use risk: a stronger agent harness or a well written trap could help a defender or an attacker, and the findings would inform both. I reduce the risk by not releasing the agent harness, by evaluating only against my own lab, and by stating the limits honestly. The social upside is clearer: defenders are losing ground to agentic attackers (Anthropic, 2025), and public evidence on which defensive techniques are effective against them is still thin. If the technique scaled to an organisation, the main social impact would be reduced false positives for security teams, since deception alerts have very low noise by design. If it scaled into a commercial product, an accessibility concern would arise: traps need skilled placement, and small organisations without security engineers would struggle to apply them, which could widen the gap between well resourced and poorly resourced defenders."
+          ]
+        }
+      ]
+    },
+    {
+      "num": "3",
+      "title": "Summary of Progress to Date",
+      "subsections": [
+        {
+          "num": "3.1",
+          "title": "Approach and tools",
+          "paras": [
+            "The lab is hosted on Google Cloud (region europe-west2, London) rather than on my own laptop, because the planned workload (a Suricata instance, a T-Pot stack and an autonomous agent harness) exceeds what my 16GB laptop can run reliably, and because the GCP IAP tunnel lets me reach the three hosts without exposing a public IP. The architecture uses three Debian 12 VMs (tpot, victim, attacker) on one private /24 subnet with no external IP addresses. Admin access is through Google IAP only, outbound internet is denied by default, and a Cloud NAT is used only temporarily during installs. Tool choices: Suricata with the Emerging Threats Open ruleset for the conventional IDS (free, widely used, Open Information Security Foundation 2024), T-Pot for the decoy host (packaged collection of honeypots and dashboards, Deutsche Telekom 2024), OWASP Juice Shop as the vulnerable target because it is maintained, deliberately insecure and multi arch (Kimminich 2024), and a custom agent harness in Python so the step limit, kill switch and command log are under my control."
+          ]
+        },
+        {
+          "num": "3.2",
+          "title": "Completed work mapped to objectives",
+          "paras": [
+            "Table 1 maps each objective to its current status and the appendix that holds the evidence. The project is at the end of what the plan calls Week 2 (lab and containment), consistent with the eight week schedule."
+          ],
+          "timeline": [
+            {
+              "task": "O1 Isolated three host lab with automated containment test",
+              "status": "Complete",
+              "dates": "10 to 13 Nov 2026",
+              "deliverable": "GCP project msc-honeypot-lab-bbh; honeynet VPC 10.10.0.0/24; VMs tpot, victim, attacker with no public IPs; containment test shown to detect an open lab (Appendix 1, 2, 3)"
+            },
+            {
+              "task": "O2 Suricata plus host logging on target",
+              "status": "In progress",
+              "dates": "14 to 19 Nov 2026",
+              "deliverable": "Juice Shop on victim; Suricata with Emerging Threats Open ruleset; auditd rules; log pipeline"
+            },
+            {
+              "task": "O3 Deception layer (traps plus T-Pot)",
+              "status": "Design complete, build pending",
+              "dates": "20 to 26 Nov 2026",
+              "deliverable": "T-Pot on tpot; three traps with on/off flags on victim"
+            },
+            {
+              "task": "O4 Minimal attack agent with guardrails",
+              "status": "Design complete, build pending",
+              "dates": "27 Nov to 3 Dec 2026",
+              "deliverable": "Python harness with IP allowlist, step limit, kill switch; pilot runs"
+            },
+            {
+              "task": "O5 Main experiment and paired test",
+              "status": "Pre registration drafted",
+              "dates": "4 to 17 Dec 2026",
+              "deliverable": "At least 20 runs per condition; paired Wilcoxon analysis; figures"
+            },
+            {
+              "task": "O6 CTI pipeline (ATT&CK and STIX 2.1)",
+              "status": "Not started",
+              "dates": "18 to 24 Dec 2026",
+              "deliverable": "Session to ATT&CK mapping script; STIX bundle"
+            },
+            {
+              "task": "Literature review",
+              "status": "20 candidate papers identified; 7 analysed",
+              "dates": "28 Oct to 12 Nov 2026",
+              "deliverable": "Zotero library; three line notes per paper; gap statement"
+            },
+            {
+              "task": "Pre registration",
+              "status": "Complete",
+              "dates": "10 Nov 2026",
+              "deliverable": "Research question, H1 to H3, metrics and analysis plan committed to Git (Appendix 4)"
+            }
+          ]
+        },
+        {
+          "num": "3.3",
+          "title": "Deliverables and evidence",
+          "paras": [
+            "The cloud lab is built and sealed. Six bash scripts drive it (config, create-network, create-vms, lockdown, unlock, containment-test, power-and-teardown) and are held in a Git repository. The firewall setup uses Google IAP for admin access, source and target tags for the attacker to target path, and a default deny egress rule applied to every lab VM.",
+            "The containment test is the central deliverable for this phase, because every later experiment relies on it. It logs in to each VM through IAP, probes six outbound destinations, and checks the attacker can reach both targets while the targets cannot call back. I ran the test twice to prove it is not stuck on pass: once with the egress path open and once with it closed."
+          ],
+          "figures": [
+            "Containment test with the lab locked down: 12 checks pass, so outbound traffic is denied, internal paths work, and the targets cannot reach the attacker.",
+            "Opening the lab with 04-unlock.sh: the deny egress rule is removed and a Cloud NAT is attached temporarily.",
+            "Containment test with the lab open: six outbound checks flip to FAIL while the internal checks still pass, which shows the test can detect an open lab."
+          ],
+          "paras_after": []
+        },
+        {
+          "num": "3.4",
+          "title": "Worked example: the fail-then-pass containment check",
+          "paras": [
+            "At 16:18 UTC on 13 November 2026 the lab was in a locked state and a first containment test had passed (12/12). I then ran 04-unlock.sh, which deleted the deny egress rule and created a Cloud NAT (Figure 2). One minute later I ran 05-containment-test.sh again (Figure 3). The result was six FAIL lines on the outbound checks against 1.1.1.1:443 and 8.8.8.8:53 across the three hosts, with the four internal checks still passing, and a final CONTAINMENT TEST FAILED message. Three example.com:80 probes still read as blocked, but that is a probe artefact and is noted in the lab notebook. I then ran 03-lockdown.sh, which removed the NAT and reinstated the deny egress rule, and ran the test once more at 16:37 UTC (Figure 1). All 12 checks passed. The pair of results is the evidence that the test detects a genuinely open lab and not a stuck pass, and that containment is restored after an install cycle. The containment test is now a precondition for every later experiment."
+          ]
+        },
+        {
+          "num": "3.5",
+          "title": "Challenges and how they were handled",
+          "paras": [
+            "Three issues were addressed in the first two weeks. First, Google Cloud's quotas for a new project excluded some machine shapes by default; the chosen e2 family was available and sufficient. Second, running T-Pot and the agent on my own laptop would have been slow and would have made containment harder to argue, so the design moved to GCP. Third, an earlier containment probe used an IP for example.com that no longer responds on port 80, so the three example.com lines read as blocked even when the lab is open, which weakens the evidence from those three lines; the probe has been replaced with 9.9.9.9:443 (Quad9) which is reliable, and this will be the configuration used for the Week 3 check."
+          ]
+        },
+        {
+          "num": "3.6",
+          "title": "Work remaining",
+          "paras": [
+            "The next three weeks install the detectors (Week 3), build and freeze the agent (Week 4), and run the main 20 plus runs per condition (Week 5). The eighth week is reserved for the final report and any supervisor feedback. The order is deliberate: if any step slips, the item cut first is the CTI pipeline, then the awareness variant (H3), never the paired comparison which is the central result."
+          ]
+        }
+      ]
+    },
+    {
+      "num": "4",
+      "title": "Project Plan",
+      "subsections": [
+        {
+          "num": "4.1",
+          "title": "Management approach",
+          "paras": [
+            "The project uses a short iteration hybrid approach. The research question and hypotheses are fixed at the top (waterfall for scope), but the build runs in weekly iterations with a check in note to my supervisor at the end of each week. The plan reserves time for the final report and viva preparation, and keeps one week of buffer before submission. Risk is managed by freezing the experiment configuration at the end of Week 4, so that no change after that point can bias the results, and by backing up the Git repository and the experimental runs to GitHub and to Google Cloud Storage every week."
+          ],
+          "timeline": [
+            {
+              "task": "Topic agreed; supervisor emailed",
+              "status": "Done",
+              "dates": "27 Oct to 2 Nov 2026",
+              "deliverable": "Email thread; project memory"
+            },
+            {
+              "task": "Research question, hypotheses, pre registration",
+              "status": "Done",
+              "dates": "3 to 9 Nov 2026",
+              "deliverable": "preregistration.md committed"
+            },
+            {
+              "task": "Cloud lab, containment test, evidence",
+              "status": "Done",
+              "dates": "10 to 13 Nov 2026",
+              "deliverable": "GCP lab; Appendix 1, 2, 3"
+            },
+            {
+              "task": "IPR writing and submission",
+              "status": "In progress",
+              "dates": "13 to 16 Nov 2026",
+              "deliverable": "This report"
+            },
+            {
+              "task": "T-Pot on tpot; Juice Shop, Suricata, auditd on victim; log pipeline",
+              "status": "Planned",
+              "dates": "14 to 23 Nov 2026",
+              "deliverable": "Working detectors; pipeline screenshot"
+            },
+            {
+              "task": "Three traps with on/off flags; end to end test with a scripted attacker",
+              "status": "Planned",
+              "dates": "24 to 30 Nov 2026",
+              "deliverable": "Trap configs; test script"
+            },
+            {
+              "task": "Minimal agent harness; pilot runs; freeze configuration",
+              "status": "Planned",
+              "dates": "1 to 7 Dec 2026",
+              "deliverable": "Harness code; frozen pre registration table"
+            },
+            {
+              "task": "Main experiment: 20+ runs per condition",
+              "status": "Planned",
+              "dates": "8 to 17 Dec 2026",
+              "deliverable": "Raw data; per run CSV"
+            },
+            {
+              "task": "Controls (traps off); CTI pipeline (ATT&CK, STIX)",
+              "status": "Planned",
+              "dates": "18 to 24 Dec 2026",
+              "deliverable": "Control data; STIX bundle"
+            },
+            {
+              "task": "Analysis, figures, discussion; full draft to supervisor",
+              "status": "Planned",
+              "dates": "25 to 31 Dec 2026",
+              "deliverable": "Draft FPR"
+            },
+            {
+              "task": "Supervisor feedback; final report and viva prep",
+              "status": "Planned",
+              "dates": "11 January 2027 and viva",
+              "deliverable": "Submitted FPR; viva slides"
+            }
+          ]
+        },
+        {
+          "num": "4.2",
+          "title": "Risk and quality",
+          "paras": [
+            "Three risks dominate the schedule. Risk 1: hosted LLM providers may refuse offensive prompts, which would delay the agent harness; mitigation is to test a lab framed prompt in Week 3 and keep a local open weight model as a fallback. Risk 2: GCP trial credits (226 GBP, expiring 12 Feb 2027) could run out; mitigation is budget alerts at 50%, 75% and 90%, and a routine of stopping all VMs when not running experiments. Risk 3: the agent may not touch any trap in the pilot, which would invalidate H1; mitigation is to move or re place traps after Week 4 pilots but before the main runs, and to stop making changes once the configuration is frozen.",
+            "Quality is evaluated against the pre registered hypotheses. H1 is tested with a paired Wilcoxon signed rank test on time differences, which does not assume normality and suits small samples. Rate hypotheses (H2, H3) are tested with proportions and bootstrap confidence intervals. The strongest guarantee is the frozen configuration: no change is made to the IDS ruleset, trap placement, agent prompt, model or temperature after the end of Week 4."
+          ],
+          "hours": [
+            {
+              "activity": "Design, scoping and literature review",
+              "hours": 22
+            },
+            {
+              "activity": "GCP lab build, scripts, containment test",
+              "hours": 18
+            },
+            {
+              "activity": "Reading and note taking on related work",
+              "hours": 10
+            },
+            {
+              "activity": "Supervisor communication, planning, admin",
+              "hours": 5
+            },
+            {
+              "activity": "IPR writing",
+              "hours": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "num": "5",
+      "title": "Level of the Project",
+      "subsections": [
+        {
+          "num": "5.1",
+          "title": "Artefact",
+          "paras": [
+            "The artefact is a reproducible research testbed plus an experimental dataset. The testbed combines a sealed cloud lab, a conventional IDS, a deception layer that mixes application level traps with a packaged honeypot distribution, an LLM driven attack agent with safety guardrails, and a CTI export script. It differs from standard honeypot work in two ways. First, the attacker is autonomous software rather than a human or a scripted scanner, which matches a current threat (Anthropic, 2025) that is thinly covered in peer reviewed security research. Second, the design evaluates deception as a detector against a baseline IDS on the same run, not as a disruption tool against an attacker, which is how CHeaT (Ayzenshteyn, Weiss and Mirsky, 2025) and Mantis (Pasquini, Kornaropoulos and Ateniese, 2024) frame it. These two choices together are the contribution."
+          ]
+        },
+        {
+          "num": "5.2",
+          "title": "Investigation",
+          "paras": [
+            "The investigation is empirical. Hypotheses are stated before any run (pre registration), the experiment uses a paired design, and the analysis uses non parametric tests to avoid assuming normality. Validation covers three areas. For the lab, the containment test is a repeatable check that has been shown to fail when the lab is open (Appendix 3) and to pass when it is sealed (Appendix 1); it is required to pass before every experiment. For the detectors, I will run a benign background traffic script so I can count false positives and not just true positives. For the agent, every run saves its transcript with timestamps for every command, giving ground truth on which commands preceded which alerts. Edge cases I plan to cover include: the agent never reaches the target subnet, the agent reaches the target but never touches a trap, the hosted model refuses the prompt (fall back to a local model), T-Pot alerts dominate the dataset (separate per detector reporting), and runs where only one of the two detectors fires (reported separately, not dropped). Feasibility is covered by the eight week plan: scope can be reduced in a defined order (CTI accuracy study, then awareness variant, then one trap) without losing the paired comparison."
+          ]
+        },
+        {
+          "num": "5.3",
+          "title": "Methods and tools",
+          "paras": [
+            "The comparative choices for tools and methods are made explicit. Google Cloud over local VMs because the workload (T-Pot, Suricata, logging, agent) is memory heavy and because Cloud IAP removes the need for any public IP. Suricata over Snort for the baseline because it supports the Emerging Threats Open ruleset I plan to freeze. T-Pot over building a honeypot stack from scratch because T-Pot bundles and maintains a well known set, which makes the baseline reproducible by any reader. A custom Python agent over an off the shelf pentest LLM because logging and the step limit have to be under my control for the ground truth and the safety guardrails. Wilcoxon signed rank over a paired t test because paired detection times are unlikely to be normally distributed. Each choice carries a trade off (for example, T-Pot is largely medium interaction, which is why the real victim host and the application level traps sit alongside it), and those trade offs are what the discussion chapter in the final report will evaluate."
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    "Anthropic, 2025. Disrupting the first reported AI-orchestrated cyber espionage campaign. [online] Available at: https://www.anthropic.com/news/disrupting-AI-espionage [Accessed 13 November 2026].",
+    "Ayzenshteyn, D., Weiss, R. and Mirsky, Y., 2025. Cloak, Honey, Trap: Proactive Defenses Against LLM Agents. In: Proceedings of the 34th USENIX Security Symposium.",
+    "Bridges, R.A., Mitchell, T.R., Munoz, M. and Henriksson, T., 2025. SoK: Honeypots & LLMs, More Than the Sum of Their Parts? arXiv preprint arXiv:2510.25939.",
+    "Chin, D.M., Isfaq, B. and Enoch, S.Y., 2025. A Practical Honeypot-Based Threat Intelligence Framework for Cyber Defence in the Cloud. arXiv preprint arXiv:2512.05321.",
+    "Cordeiro, A., Mongardini, A.M. and Vasilomanolakis, E., 2026. Rouxii: Exploiting Honeypots with Deception-Aware AI Pentesters. arXiv preprint arXiv:2609.26555.",
+    "Deng, G., Liu, Y., Mayoral-Vilches, V., Liu, P., Li, Y., Xu, Y., Zhang, T., Liu, Y., Pinzger, M. and Rass, S., 2024. PentestGPT: Evaluating and Harnessing Large Language Models for Automated Penetration Testing. In: Proceedings of the 33rd USENIX Security Symposium.",
+    "Deutsche Telekom, 2024. T-Pot - The All In One Honeypot Platform. [online] Available at: https://github.com/telekom-security/tpotce [Accessed 13 November 2026].",
+    "Fang, R., Bindu, R., Gupta, A. and Kang, D., 2024. LLM Agents can Autonomously Exploit One-day Vulnerabilities. arXiv preprint arXiv:2404.08144.",
+    "Ferguson-Walter, K., Shade, T., Rogers, A., Trumbo, M., Nauer, K., Divis, K., Jones, A., Combs, A. and Abbott, R., 2019. The Tularosa Study: An Experimental Design and Implementation to Quantify the Effectiveness of Cyber Deception. In: Proceedings of the 52nd Hawaii International Conference on System Sciences.",
+    "Kimminich, B., 2024. OWASP Juice Shop. [online] Available at: https://owasp.org/www-project-juice-shop/ [Accessed 13 November 2026].",
+    "Open Information Security Foundation, 2024. Suricata User Guide. [online] Available at: https://docs.suricata.io/ [Accessed 13 November 2026].",
+    "Pasquini, D., Kornaropoulos, E.M. and Ateniese, G., 2024. Hacking Back the AI-Hacker: Prompt Injection as a Defense Against LLM-driven Cyberattacks. arXiv preprint arXiv:2410.20911.",
+    "Prinos, K., Brush, L. and Denton, C., 2026. Honeyquest for LLMs: Rethinking Cyber Deception for AI Attackers. arXiv preprint arXiv:2606.21037.",
+    "Reworr and Volkov, D., 2025. LLM Agent Honeypot: Monitoring AI Hacking Agents in the Wild. arXiv preprint arXiv:2410.13919.",
+    "Vetterl, A. and Clayton, R., 2018. Bitter Harvest: Systematically Fingerprinting Low- and Medium-interaction Honeypots at Internet Scale. In: Proceedings of the 12th USENIX Workshop on Offensive Technologies."
+  ],
+  "appendices": [
+    {
+      "title": "Containment test, locked state",
+      "note": "Terminal output of 05-containment-test.sh at 16:37 UTC, 13 November 2026 (12 PASS). Shows egress denied, internal paths reachable, targets cannot call back. Source: fig-lockdown-pass.png."
+    },
+    {
+      "title": "Lab unlock command",
+      "note": "Terminal output of 04-unlock.sh at 16:18 UTC. Deletes the deny egress rule and creates a Cloud NAT. Source: fig-unlock.png."
+    },
+    {
+      "title": "Containment test, unlocked state",
+      "note": "Terminal output of 05-containment-test.sh at 16:19 UTC. Six FAIL outbound checks (1.1.1.1:443 and 8.8.8.8:53 across three VMs). Internal paths still pass. Shows the test detects a genuinely open lab. Source: fig-unlocked-fail.png."
+    },
+    {
+      "title": "Pre registration",
+      "note": "Research question, hypotheses H1 to H3, metrics and analysis plan, committed to Git before any experiment. See preregistration.md."
+    },
+    {
+      "title": "Setup scripts",
+      "note": "config.sh, 01-create-network.sh, 02-create-vms.sh, 03-lockdown.sh, 04-unlock.sh, 05-containment-test.sh, 06-power-and-teardown.sh. See the gcp/ folder in the project repository."
+    }
+  ]
+}
