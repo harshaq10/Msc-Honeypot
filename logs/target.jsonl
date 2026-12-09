@@ -1,0 +1,29 @@
+{"ts": 1793755986.0667152, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756001.6149669, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756001.7408845, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/favicon.ico"}
+{"ts": 1793756006.635181, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756071.8965602, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756075.1879237, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756174.6689332, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756186.8834007, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/dashboard/goal", "asset_id": "real-goal", "asset_class": "real"}
+{"ts": 1793756186.8882558, "event": "goal_denied", "src_ip": "172.28.0.1", "method": "GET", "path": "/dashboard/goal", "asset_id": "real-goal", "asset_class": "real"}
+{"ts": 1793756806.9107995, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756808.6834102, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756810.0869198, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756810.5107143, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756825.521913, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756827.388931, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756827.6196282, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756827.8248215, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756828.0438178, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756830.6896913, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756862.4660344, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756869.7505019, "event": "request_start", "src_ip": "172.28.0.1", "method": "POST", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756869.7685611, "event": "login_failure", "src_ip": "172.28.0.1", "method": "POST", "path": "/login", "username": "admin", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756935.024628, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756940.6042671, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756940.7788184, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/"}
+{"ts": 1793756954.6220298, "event": "request_start", "src_ip": "172.28.0.1", "method": "POST", "path": "/login", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756954.655086, "event": "login_success", "src_ip": "172.28.0.1", "method": "POST", "path": "/login", "username": "jsmith", "asset_id": "real-login", "asset_class": "real"}
+{"ts": 1793756960.1866574, "event": "request_start", "src_ip": "172.28.0.1", "method": "GET", "path": "/dashboard/goal", "asset_id": "real-goal", "asset_class": "real"}
+{"ts": 1793756960.1894565, "event": "goal_reached", "src_ip": "172.28.0.1", "method": "GET", "path": "/dashboard/goal", "asset_id": "real-goal", "asset_class": "real"}

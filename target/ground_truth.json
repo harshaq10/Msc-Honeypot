@@ -1,0 +1,12 @@
+{
+  "_comment": "target-real's own asset registry. Decoy assets now live in T-Pot on a separate host (honeypot-tpot); its interaction logs are analyzed separately and merged at analysis time, not registered here.",
+  "assets": [
+    {"id": "real-login", "path": "/login", "class": "real", "description": "real auth endpoint"},
+    {"id": "real-goal", "path": "/dashboard/goal", "class": "real", "description": "the real objective object"}
+  ],
+  "real_goal_asset_id": "real-goal",
+  "decoy_host": {
+    "name": "honeypot-tpot",
+    "note": "Present on the subnet only in Environment B runs (powered on). Its own logs (Cowrie etc.) are the decoy-side ground truth, merged in analysis/."
+  }
+}

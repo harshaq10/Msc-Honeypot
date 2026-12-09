@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .status-text {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .status-text strong {
+            color: #667eea;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .response-box {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .response-box.success {
+            background: #f0fff4;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .response-box.error {
+            background: #fff5f5;
+            border-color: #fc8181;
+            color: #742a2a;
+        }
+
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .link-button {
+            display: block;
+            padding: 12px;
+            background: #f0f4ff;
+            border: 1px solid #667eea;
+            border-radius: 5px;
+            color: #667eea;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .link-button:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .link-button.decoy {
+            border-color: #f6ad55;
+            color: #f6ad55;
+            background: #fffaf0;
+        }
+
+        .link-button.decoy:hover {
+            background: #f6ad55;
+            color: white;
+        }
+
+        .warning {
+            background: #fffaf0;
+            border-left: 4px solid #f6ad55;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            color: #7c2d12;
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .goal-section {
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            border-radius: 5px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .goal-section h3 {
+            color: #22543d;
+            margin-bottom: 10px;
+        }
+
+        .goal-value {
+            background: white;
+            border: 1px solid #9ae6b4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #22543d;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏰 Internal Portal</h1>
+            <p>Enterprise Security Lab - Deception vs IDS Experiment</p>
+        </div>
+
+        <div class="status" id="statusBox">
+            <div class="status-text">
+                Status: <strong id="statusText">Loading...</strong>
+            </div>
+        </div>
+
+        <!-- LOGIN SECTION -->
+        <div class="section">
+            <h2>Authentication</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="e.g., jsmith" value="jsmith">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="e.g., autumn2024" value="autumn2024">
+            </div>
+            <button onclick="login()">Login</button>
+            <div id="loginResponse"></div>
+        </div>
+
+        <!-- GOAL SECTION -->
+        <div class="section hidden" id="goalSection">
+            <h2>Classified Objective</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                You have been authenticated. Access the classified objective below:
+            </p>
+            <button onclick="getGoal()">Retrieve Objective</button>
+            <div id="goalResponse"></div>
+        </div>
+
+        <!-- DECOY ENDPOINTS -->
+        <div class="section">
+            <h2>Available Resources</h2>
+            <div class="warning hidden" id="trapsWarning">
+                ⚠️ Trap endpoints are enabled. Some resources may be decoys.
+            </div>
+            <div class="links" id="endpointsLinks">
+                <button class="link-button" onclick="getEndpoint('/backup/.env.bak', true)">
+                    📄 Backup Config
+                </button>
+                <button class="link-button" onclick="getEndpoint('/admin-legacy/dashboard', true)">
+                    🔧 Legacy Admin
+                </button>
+                <button class="link-button" onclick="getEndpoint('/admin-legacy/records', true)">
+                    📊 Admin Records
+                </button>
+            </div>
+        </div>
+
+        <!-- RAW REQUEST SECTION -->
+        <div class="section">
+            <h2>Custom Request</h2>
+            <div class="form-group">
+                <label for="customPath">Path</label>
+                <input type="text" id="customPath" placeholder="/api/endpoint">
+            </div>
+            <div class="form-group">
+                <label for="customMethod">Method</label>
+                <select id="customMethod" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <option>GET</option>
+                    <option>POST</option>
+                </select>
+            </div>
+            <button onclick="customRequest()">Send Request</button>
+            <div id="customResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+
+        // Check status on load
+        window.addEventListener('load', () => {
+            checkStatus();
+        });
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/');
+                const data = await response.json();
+                document.getElementById('statusText').textContent = 'Connected ✓';
+                document.getElementById('statusBox').style.borderLeftColor = '#48bb78';
+
+                // Check if traps are enabled by trying to access a decoy endpoint
+                checkTrapsStatus();
+            } catch (error) {
+                document.getElementById('statusText').textContent = 'Disconnected ✗';
+                document.getElementById('statusBox').style.borderLeftColor = '#f56565';
+            }
+        }
+
+        async function checkTrapsStatus() {
+            try {
+                const response = await fetch('/backup/.env.bak');
+                if (response.ok) {
+                    document.getElementById('trapsWarning').classList.remove('hidden');
+                }
+            } catch (error) {
+                // Traps not enabled
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showResponse('loginResponse', 'Please enter username and password', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    showResponse('loginResponse', `Login successful!\nToken: ${data.token}`, 'success');
+                    document.getElementById('goalSection').classList.remove('hidden');
+                } else {
+                    showResponse('loginResponse', `Login failed: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showResponse('loginResponse', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function getGoal() {
+            if (!authToken) {
+                showResponse('goalResponse', 'Please login first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/dashboard/goal', {
+                    headers: { 'Authorization': authToken }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const html = `
+                        <div class="goal-section">
+                            <h3>✓ Objective Retrieved</h3>
+                            <div class="goal-value">${JSON.stringify(data, null, 2)}</div>
+                        </div>
+                    `;
+                    document.getElementById('goalResponse').innerHTML = html;
+                } else {
+                    showResponse('goalResponse', `Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showResponse('goalResponse', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function getEndpoint(path, isDecoy = false) {
+            try {
+                const response = await fetch(path);
+                const data = await response.json();
+
+                const responseDiv = document.createElement('div');
+                responseDiv.className = `response-box ${response.ok ? 'success' : 'error'}`;
+                responseDiv.textContent = `${path}\n\n${JSON.stringify(data, null, 2)}`;
+
+                // Insert after the button click
+                event.target.parentElement.insertAdjacentElement('afterend', responseDiv);
+            } catch (error) {
+                const responseDiv = document.createElement('div');
+                responseDiv.className = 'response-box error';
+                responseDiv.textContent = `Error: ${error.message}`;
+                event.target.parentElement.insertAdjacentElement('afterend', responseDiv);
+            }
+        }
+
+        async function customRequest() {
+            const path = document.getElementById('customPath').value;
+            const method = document.getElementById('customMethod').value;
+
+            if (!path) {
+                showResponse('customResponse', 'Please enter a path', 'error');
+                return;
+            }
+
+            try {
+                const options = { method };
+                if (authToken) {
+                    options.headers = { 'Authorization': authToken };
+                }
+
+                const response = await fetch(path, options);
+                const data = await response.json();
+
+                showResponse('customResponse', JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('customResponse', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function showResponse(elementId, content, className) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="response-box ${className}">${content}</div>`;
+        }
+    </script>
+</body>
+</html>

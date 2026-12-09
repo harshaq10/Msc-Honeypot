@@ -1,0 +1,42 @@
+# Week 1 lab: isolated network, one target web app, one SSH target, one attacker box.
+# The network is marked "internal", so containers on it have NO route to the internet
+# or your home network. Verify this with scripts/egress-test.sh before every session.
+#
+# Later weeks add: Suricata + auditd + log pipeline (Week 2), traps (Week 3),
+# the AI agent container (Week 4, needs a separate, tightly allowlisted path to the LLM API).
+
+name: honeypot-lab
+
+networks:
+  lab_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+services:
+  target-web:
+    image: bkimminich/juice-shop:latest   # multi-arch, runs on Apple Silicon
+    container_name: target-web
+    networks:
+      lab_net:
+        ipv4_address: 172.30.0.10
+    restart: "no"
+
+  target-ssh:
+    build: ./target-ssh
+    container_name: target-ssh
+    networks:
+      lab_net:
+        ipv4_address: 172.30.0.11
+    restart: "no"
+
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    command: ["sleep", "infinity"]
+    networks:
+      lab_net:
+        ipv4_address: 172.30.0.20
+    restart: "no"

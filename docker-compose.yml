@@ -1,0 +1,62 @@
+# Lab compose file. Used both for local dev (your laptop) and on the
+# target VM (web-01) in GCP. T-Pot is a SEPARATE host (web-02) managed
+# by Terraform in infra/, not in this file.
+#
+# Design notes:
+# - The `ids` container shares the `target` container's network
+#   namespace (network_mode: "service:target") so Suricata's eth0 sees
+#   the target's incoming HTTP traffic directly. No bridge/span-port
+#   plumbing needed.
+# - Config files are mounted read-only (:ro) so a compromised target
+#   cannot tamper with Suricata rules or config at runtime.
+# - Both containers write logs into the shared ./logs directory.
+#
+# Usage:
+#   docker compose up -d --build
+#   docker compose logs -f ids       # watch Suricata
+#   tail -f logs/target.jsonl        # watch app events
+#   tail -f logs/suricata-eve.json   # watch Suricata EVE
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+services:
+  target:
+    build:
+      context: ./target
+      dockerfile: app/Dockerfile
+    container_name: honeypot-target
+    environment:
+      - LOG_PATH=/var/log/honeypot/target.jsonl
+    volumes:
+      - ./logs:/var/log/honeypot
+    ports:
+      - "8081:8080"
+    networks:
+      - lab
+    restart: unless-stopped
+
+  ids:
+    image: jasonish/suricata:7.0.7
+    container_name: honeypot-ids
+    depends_on:
+      - target
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    # Share target's network namespace so Suricata sees its HTTP traffic
+    # directly on eth0. This is the "missing network_mode" fix.
+    network_mode: "service:target"
+    volumes:
+      # Read-only config and rules so a target compromise cannot tamper
+      # with IDS behaviour at runtime. These are the "missing :ro" fixes.
+      - ./ids/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./ids/rules/local.rules:/etc/suricata/rules/local.rules:ro
+      - ./logs:/var/log/honeypot
+    command: ["-i", "eth0", "-c", "/etc/suricata/suricata.yaml"]
+    restart: unless-stopped

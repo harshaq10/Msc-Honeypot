@@ -1,0 +1,9 @@
+.env
+*.pem
+*.key
+__pycache__/
+*.pcap
+*.pcapng
+.DS_Store
+# Raw run data is large: back it up separately (cloud storage or external drive), commit only summaries.
+runs/*/raw/
